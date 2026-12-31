@@ -34,7 +34,7 @@ public class TransacaoService : ITransacaoService
         {
             Descricao = dto.Descricao,
             Valor = dto.Valor,
-            Data = dto.Data,
+            Data = dto.Data!.Value, // [Required] no DTO garante o valor
             CategoriaId = dto.CategoriaId,
             UsuarioId = usuarioId
         };
@@ -58,7 +58,7 @@ public class TransacaoService : ITransacaoService
 
         transacao.Descricao = dto.Descricao;
         transacao.Valor = dto.Valor;
-        transacao.Data = dto.Data;
+        transacao.Data = dto.Data!.Value;
         transacao.CategoriaId = dto.CategoriaId;
 
         // A entidade já está sendo rastreada pelo EF, basta salvar

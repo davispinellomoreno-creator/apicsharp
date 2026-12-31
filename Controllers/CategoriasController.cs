@@ -36,7 +36,7 @@ public class CategoriasController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Criar(CategoriaRequestDto dto)
     {
-        var categoria = new Categoria { Nome = dto.Nome, Tipo = dto.Tipo };
+        var categoria = new Categoria { Nome = dto.Nome, Tipo = dto.Tipo!.Value };
         _context.Categorias.Add(categoria);
         await _context.SaveChangesAsync();
         return CreatedAtAction(nameof(ObterPorId), new { id = categoria.Id }, ParaDto(categoria));
@@ -49,7 +49,7 @@ public class CategoriasController : ControllerBase
         if (categoria is null) return NotFound();
 
         categoria.Nome = dto.Nome;
-        categoria.Tipo = dto.Tipo;
+        categoria.Tipo = dto.Tipo!.Value;
         await _context.SaveChangesAsync();
 
         return Ok(ParaDto(categoria));

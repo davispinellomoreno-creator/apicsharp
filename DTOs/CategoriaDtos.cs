@@ -4,7 +4,7 @@ using apicsharp.Models;
 namespace apicsharp.DTOs;
 public record CategoriaRequestDto(
 [Required, StringLength(100, MinimumLength = 1)] string Nome,
-[EnumDataType(typeof(TipoCategoria))] TipoCategoria Tipo
+[Required, EnumDataType(typeof(TipoCategoria))] TipoCategoria? Tipo
 );
 public record CategoriaResponseDto(
 int Id,

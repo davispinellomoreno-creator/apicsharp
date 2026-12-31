@@ -210,12 +210,14 @@ O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenv
 
   Quem já tem o projeto clonado perde essas pastas ao rodar `git pull`; basta rodar `dotnet build` para recriá-las.
 
+- **31/12/2026: etapa 2, validações** — corrigido o erro 500 em Windows pt-BR (BUG-01). `Data` e `Tipo` agora são obrigatórios, valores com mais de 2 casas decimais são recusados, o e-mail é salvo em minúsculas e a senha exige pelo menos 12 caracteres (SEC-04). Conferido com requisições à API; os testes automatizados ainda serão criados.
+
 ### 🌿 Branches a criar
 
 Uma branch por etapa, nesta ordem, com um commit por correção. Cada uma sai da `testes` atualizada, volta para ela por Pull Request e, depois de validada, vai para a `main`.
 
 - [x] **1. `chore/remover-bin-obj`** — só tirar `bin/` e `obj/` do Git (SEC-05). Fazer primeiro, para os builds não gerarem conflitos entre as branches. Feito direto na `testes`.
-- [ ] **2. `fix/validacoes`** — as outras correções da etapa 1.
+- [x] **2. `fix/validacoes`** — as outras correções da etapa 1. Feito direto na `testes`.
 - [ ] **3. `feat/banco-inicial`** — etapa 2: primeira migration e tratamento de erros do banco.
 - [ ] **4. `feat/autenticacao-jwt`** — etapa 3: login, autorização por usuário, permissões de categorias e limite de requisições.
 
@@ -229,17 +231,17 @@ git checkout -b chore/remover-bin-obj
 
 ### 1. Corrigir agora (não depende do banco)
 
-- [ ] **BUG-01: `POST` e `PUT` de transações dão erro 500 em Windows pt-BR** — o `[Range]` de `Valor` lê `"0.01"` no idioma do sistema, que usa vírgula como separador decimal (`DTOs/TransacaoRequestDto.cs`).
+- [x] **BUG-01: `POST` e `PUT` de transações dão erro 500 em Windows pt-BR** — o `[Range]` de `Valor` lê `"0.01"` no idioma do sistema, que usa vírgula como separador decimal (`DTOs/TransacaoRequestDto.cs`).
   **Correção:** adicionar `ParseLimitsInInvariantCulture = true` ao `[Range]`.
-- [ ] **`Data` e `Tipo` omitidos são aceitos** — a transação fica com a data 01/01/0001 e a categoria vira `Receita`.
+- [x] **`Data` e `Tipo` omitidos são aceitos** — a transação fica com a data 01/01/0001 e a categoria vira `Receita`.
   **Correção:** usar `DateOnly?` e `TipoCategoria?` com `[Required]` nos DTOs. A API passará a retornar `400` nesses casos.
 - [x] **SEC-05 (baixa): `bin/` e `obj/` versionados** — estão no `.gitignore`, mas já eram rastreados pelo Git.
   **Correção:** `git rm -r --cached bin obj` (os arquivos continuam no computador).
-- [ ] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
+- [x] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
   **Correção:** normalizar o e-mail antes de comparar e salvar.
-- [ ] **Valores com mais de 2 casas decimais são aceitos** — `10.999` passa na validação e seria arredondado pela coluna `numeric(18,2)`.
+- [x] **Valores com mais de 2 casas decimais são aceitos** — `10.999` passa na validação e seria arredondado pela coluna `numeric(18,2)`.
   **Correção:** rejeitar com `400`.
-- [ ] **SEC-04 (baixa): senha mínima de 6 caracteres** (`DTOs/UsuarioDtos.cs`).
+- [x] **SEC-04 (baixa): senha mínima de 6 caracteres** (`DTOs/UsuarioDtos.cs`).
   **Correção:** exigir pelo menos 8, de preferência 12.
 
 ### 2. Ao criar o banco
