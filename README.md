@@ -210,12 +210,14 @@ O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenv
 
   Quem já tem o projeto clonado perde essas pastas ao rodar `git pull`; basta rodar `dotnet build` para recriá-las.
 
+- **31/12/2026: etapa 2, validações** — corrigido o erro 500 em Windows pt-BR (BUG-01). `Data` e `Tipo` agora são obrigatórios, valores com mais de 2 casas decimais são recusados, o e-mail é salvo em minúsculas e a senha exige pelo menos 12 caracteres (SEC-04). Conferido com requisições à API; os testes automatizados ainda serão criados.
+
 ### 🌿 Branches a criar
 
 Uma branch por etapa, nesta ordem, com um commit por correção. Cada uma sai da `testes` atualizada, volta para ela por Pull Request e, depois de validada, vai para a `main`.
 
 - [x] **1. `chore/remover-bin-obj`** — só tirar `bin/` e `obj/` do Git (SEC-05). Fazer primeiro, para os builds não gerarem conflitos entre as branches. Feito direto na `testes`.
-- [ ] **2. `fix/validacoes`** — as outras correções da etapa 1.
+- [x] **2. `fix/validacoes`** — as outras correções da etapa 1. Feito direto na `testes`.
 - [ ] **3. `feat/banco-inicial`** — etapa 2: primeira migration e tratamento de erros do banco.
 - [ ] **4. `feat/autenticacao-jwt`** — etapa 3: login, autorização por usuário, permissões de categorias e limite de requisições.
 
