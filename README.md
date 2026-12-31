@@ -231,7 +231,7 @@ git checkout -b chore/remover-bin-obj
 
 - [x] **BUG-01: `POST` e `PUT` de transações dão erro 500 em Windows pt-BR** — o `[Range]` de `Valor` lê `"0.01"` no idioma do sistema, que usa vírgula como separador decimal (`DTOs/TransacaoRequestDto.cs`).
   **Correção:** adicionar `ParseLimitsInInvariantCulture = true` ao `[Range]`.
-- [ ] **`Data` e `Tipo` omitidos são aceitos** — a transação fica com a data 01/01/0001 e a categoria vira `Receita`.
+- [x] **`Data` e `Tipo` omitidos são aceitos** — a transação fica com a data 01/01/0001 e a categoria vira `Receita`.
   **Correção:** usar `DateOnly?` e `TipoCategoria?` com `[Required]` nos DTOs. A API passará a retornar `400` nesses casos.
 - [x] **SEC-05 (baixa): `bin/` e `obj/` versionados** — estão no `.gitignore`, mas já eram rastreados pelo Git.
   **Correção:** `git rm -r --cached bin obj` (os arquivos continuam no computador).
