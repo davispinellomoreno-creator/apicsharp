@@ -52,6 +52,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+
 // Antes do redirecionamento HTTPS, para o navegador não receber redirect no preflight (OPTIONS)
 app.UseCors("Frontend");
 app.UseHttpsRedirection();
