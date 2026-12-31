@@ -237,7 +237,7 @@ git checkout -b chore/remover-bin-obj
   **Correção:** `git rm -r --cached bin obj` (os arquivos continuam no computador).
 - [ ] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
   **Correção:** normalizar o e-mail antes de comparar e salvar.
-- [ ] **Valores com mais de 2 casas decimais são aceitos** — `10.999` passa na validação e seria arredondado pela coluna `numeric(18,2)`.
+- [x] **Valores com mais de 2 casas decimais são aceitos** — `10.999` passa na validação e seria arredondado pela coluna `numeric(18,2)`.
   **Correção:** rejeitar com `400`.
 - [ ] **SEC-04 (baixa): senha mínima de 6 caracteres** (`DTOs/UsuarioDtos.cs`).
   **Correção:** exigir pelo menos 8, de preferência 12.
