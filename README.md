@@ -181,12 +181,8 @@ Lista dos problemas encontrados na revisão da API e o que foi feito em cada um.
 
 ### ⏳ Pendências (ainda não feitas)
 
-- [ ] **Ajustar a connection string** em `appsettings.Development.json` com a senha real do PostgreSQL. Para não subir a senha no Git, prefira o *user-secrets*:
-  ```bash
-  dotnet user-secrets init
-  dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=controle_financeiro;Username=postgres;Password=SENHA_REAL"
-  ```
-- [ ] **Criar a primeira migration e o banco:**
+- [x] **Ajustar a connection string** — a conexão agora vem do arquivo `.env`, que não vai para o Git. O `Program.cs` lê `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`.
+- [ ] **Criar a primeira migration e as tabelas** (o banco já foi criado):
   ```bash
   dotnet ef migrations add Inicial
   dotnet ef database update
@@ -202,7 +198,7 @@ Lista dos problemas encontrados na revisão da API e o que foi feito em cada um.
 
 ## 🔐 Revisão de back-end e segurança (29/12/2026)
 
-O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenvolvimento e ainda não tem banco de dados. Itens marcados com 🔁 também aparecem nas pendências da revisão anterior: ao concluir, marque nos dois lugares.
+O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenvolvimento: o banco já foi criado, mas ainda não tem tabelas. Itens marcados com 🔁 também aparecem nas pendências da revisão anterior: ao concluir, marque nos dois lugares.
 
 ### ✅ O que já foi feito
 
@@ -212,13 +208,34 @@ O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenv
 
 - **31/12/2026: etapa 2, validações** — corrigido o erro 500 em Windows pt-BR (BUG-01). `Data` e `Tipo` agora são obrigatórios, valores com mais de 2 casas decimais são recusados, o e-mail é salvo em minúsculas e a senha exige pelo menos 12 caracteres (SEC-04). Conferido com requisições à API; os testes automatizados ainda serão criados.
 
+  | Commit | Correção |
+  |---|---|
+  | `bf7754e` | Erro 500 ao salvar transações em Windows pt-BR (BUG-01) |
+  | `1ce03b7` | `Data` obrigatória nas transações e `Tipo` nas categorias |
+  | `4512fb3` | Valores com mais de 2 casas decimais recusados |
+  | `2e76451` | E-mail normalizado antes de comparar e salvar |
+  | `56711b0` | Senha com pelo menos 12 caracteres (SEC-04) |
+
+- **31/12/2026: etapa 3, banco de dados (em andamento)** — na branch `feat/banco-inicial` (commit `6d193f8`):
+  - Banco `db_apicsharp` criado no PostgreSQL, com a API conectando a ele pelo `.env`.
+  - `.gitignore` reforçado para ignorar também `.env.*` e arquivos `*.log`.
+  - Regra em `.claude/settings.json` que impede o Claude de ler os arquivos `.env`.
+
+  **Ainda falta nesta etapa:**
+  - [ ] Decidir se as categorias serão por usuário ou compartilhadas (muda as tabelas).
+  - [ ] Criar a migration `Inicial` e aplicar no banco.
+  - [ ] Tratar conflitos entre requisições simultâneas (`409`).
+  - [ ] Restaurar o `.env.example`, removido no commit `6d193f8`.
+  - [ ] Remover a connection string com `${DB_HOST}` do `appsettings.Development.json`: o .NET não substitui esses valores.
+  - [ ] Testar salvando usuário, categoria e transação no banco.
+
 ### 🌿 Branches a criar
 
 Uma branch por etapa, nesta ordem, com um commit por correção. Cada uma sai da `testes` atualizada, volta para ela por Pull Request e, depois de validada, vai para a `main`.
 
 - [x] **1. `chore/remover-bin-obj`** — só tirar `bin/` e `obj/` do Git (SEC-05). Fazer primeiro, para os builds não gerarem conflitos entre as branches. Feito direto na `testes`.
 - [x] **2. `fix/validacoes`** — as outras correções da etapa 1. Feito direto na `testes`.
-- [ ] **3. `feat/banco-inicial`** — etapa 2: primeira migration e tratamento de erros do banco.
+- [ ] **3. `feat/banco-inicial`** — etapa 2: primeira migration e tratamento de erros do banco. Em andamento: banco criado, faltam as tabelas.
 - [ ] **4. `feat/autenticacao-jwt`** — etapa 3: login, autorização por usuário, permissões de categorias e limite de requisições.
 
 Os testes entram na mesma branch da funcionalidade que cobrem. As melhorias da etapa 4 vão em branches pequenas, uma para cada.
