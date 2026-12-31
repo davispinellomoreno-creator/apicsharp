@@ -197,3 +197,74 @@ Lista dos problemas encontrados na revisão da API e o que foi feito em cada um.
 - [ ] **Filtros na listagem de transações** (período/categoria/tipo) citados neste README ainda não existem.
 - [ ] **Swagger UI** — o README fala em `/swagger`, mas o projeto só expõe o JSON do OpenAPI (`/openapi/v1.json`). Para ter a tela, adicione um pacote como `Scalar.AspNetCore` ou `Swashbuckle.AspNetCore`.
 - [ ] **README desatualizado:** cita .NET 8 (o projeto usa .NET 10) e a pasta `ControleFinanceiro.Api/` (a pasta real é `apicsharp/`).
+
+---
+
+## 🔐 Revisão de back-end e segurança (29/12/2026)
+
+O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenvolvimento e ainda não tem banco de dados. Itens marcados com 🔁 também aparecem nas pendências da revisão anterior: ao concluir, marque nos dois lugares.
+
+### ✅ O que já foi feito
+
+- **31/12/2026: etapa 1, limpeza do repositório (SEC-05)** — os 175 arquivos de `bin/` e `obj/` saíram do controle de versão (commit `9f01cba`). Eles são gerados pelo `dotnet build` e causavam conflitos entre branches. O `.gitignore` já impede que voltem. Depois da mudança, o projeto compilou sem erros nem avisos.
+
+  Quem já tem o projeto clonado perde essas pastas ao rodar `git pull`; basta rodar `dotnet build` para recriá-las.
+
+### 🌿 Branches a criar
+
+Uma branch por etapa, nesta ordem, com um commit por correção. Cada uma sai da `testes` atualizada, volta para ela por Pull Request e, depois de validada, vai para a `main`.
+
+- [x] **1. `chore/remover-bin-obj`** — só tirar `bin/` e `obj/` do Git (SEC-05). Fazer primeiro, para os builds não gerarem conflitos entre as branches. Feito direto na `testes`.
+- [ ] **2. `fix/validacoes`** — as outras correções da etapa 1.
+- [ ] **3. `feat/banco-inicial`** — etapa 2: primeira migration e tratamento de erros do banco.
+- [ ] **4. `feat/autenticacao-jwt`** — etapa 3: login, autorização por usuário, permissões de categorias e limite de requisições.
+
+Os testes entram na mesma branch da funcionalidade que cobrem. As melhorias da etapa 4 vão em branches pequenas, uma para cada.
+
+```bash
+git checkout testes
+git pull
+git checkout -b chore/remover-bin-obj
+```
+
+### 1. Corrigir agora (não depende do banco)
+
+- [ ] **BUG-01: `POST` e `PUT` de transações dão erro 500 em Windows pt-BR** — o `[Range]` de `Valor` lê `"0.01"` no idioma do sistema, que usa vírgula como separador decimal (`DTOs/TransacaoRequestDto.cs`).
+  **Correção:** adicionar `ParseLimitsInInvariantCulture = true` ao `[Range]`.
+- [ ] **`Data` e `Tipo` omitidos são aceitos** — a transação fica com a data 01/01/0001 e a categoria vira `Receita`.
+  **Correção:** usar `DateOnly?` e `TipoCategoria?` com `[Required]` nos DTOs. A API passará a retornar `400` nesses casos.
+- [x] **SEC-05 (baixa): `bin/` e `obj/` versionados** — estão no `.gitignore`, mas já eram rastreados pelo Git.
+  **Correção:** `git rm -r --cached bin obj` (os arquivos continuam no computador).
+- [ ] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
+  **Correção:** normalizar o e-mail antes de comparar e salvar.
+- [ ] **Valores com mais de 2 casas decimais são aceitos** — `10.999` passa na validação e seria arredondado pela coluna `numeric(18,2)`.
+  **Correção:** rejeitar com `400`.
+- [ ] **SEC-04 (baixa): senha mínima de 6 caracteres** (`DTOs/UsuarioDtos.cs`).
+  **Correção:** exigir pelo menos 8, de preferência 12.
+
+### 2. Ao criar o banco
+
+- [ ] 🔁 **Criar a primeira migration** — fazer depois de ajustar os modelos.
+- [ ] **Tratar requisições simultâneas** — dois cadastros com o mesmo e-mail, ou apagar uma categoria que acabou de ser usada, podem gerar erro 500.
+  **Correção:** tratar `DbUpdateException` e retornar `409 Conflict`.
+- [ ] **Conferir a senha do banco** — a de `appsettings.Development.json` parece ser só um exemplo. Se for real, trocar, pois está no histórico do Git.
+- [ ] **Conferir o acesso à porta 5432** — na máquina de desenvolvimento ela escuta em todas as interfaces de rede. Confirmar se o firewall bloqueia acesso externo.
+
+### 3. Obrigatório antes de publicar ou guardar dados reais
+
+- [ ] 🔁 **SEC-01 (crítica): autenticação JWT** — hoje nenhum endpoint exige login, e as transações usam `UsuarioIdFixo = 1`.
+  **Correção:** criar o login, exigir autenticação por padrão (`FallbackPolicy`), liberar só login e cadastro com `[AllowAnonymous]` e ler o Id do usuário pelo token.
+- [ ] 🔁 **SEC-01 (crítica): autorização por usuário** — hoje qualquer pessoa pode ver, alterar ou apagar qualquer conta, e apagar a conta remove também as transações dela.
+  **Correção:** permitir acesso somente à própria conta.
+- [ ] **Definir quem pode alterar categorias** — elas são compartilhadas por todos os usuários.
+- [ ] **SEC-02 (média): limite de requisições** — cadastro (e o futuro login) sem proteção contra abuso e força bruta.
+  **Correção:** `AddRateLimiter`, com limite por IP.
+- [ ] **SEC-03 (média): cadastro revela e-mails existentes** — a resposta `409` permite descobrir quem tem conta.
+  **Correção:** aplicar o limite do SEC-02 e, no login, usar a mesma mensagem para e-mail ou senha errados.
+- [ ] **Testes automatizados** — cobrir validações, acesso sem token (`401`) e acesso aos dados de outro usuário (`403` ou `404`).
+
+### 4. Melhorias
+
+- [ ] **Paginação e ordenação** nas listagens de transações e categorias.
+- [ ] **Formato único de erro** — hoje alguns erros usam `{ erro }`, outros `ProblemDetails`, e o erro 500 vem vazio.
+- [ ] 🔁 **Atualizar o README** — ele afirma que os endpoints exigem JWT, o que ainda não é verdade, e cita `dotnet test`, mas não há testes.
