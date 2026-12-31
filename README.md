@@ -208,7 +208,7 @@ O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenv
 
 Uma branch por etapa, nesta ordem, com um commit por correção. Cada uma sai da `testes` atualizada, volta para ela por Pull Request e, depois de validada, vai para a `main`.
 
-- [ ] **1. `chore/remover-bin-obj`** — só tirar `bin/` e `obj/` do Git (SEC-05). Fazer primeiro, para os builds não gerarem conflitos entre as branches.
+- [x] **1. `chore/remover-bin-obj`** — só tirar `bin/` e `obj/` do Git (SEC-05). Fazer primeiro, para os builds não gerarem conflitos entre as branches. Feito direto na `testes`.
 - [ ] **2. `fix/validacoes`** — as outras correções da etapa 1.
 - [ ] **3. `feat/banco-inicial`** — etapa 2: primeira migration e tratamento de erros do banco.
 - [ ] **4. `feat/autenticacao-jwt`** — etapa 3: login, autorização por usuário, permissões de categorias e limite de requisições.
@@ -227,7 +227,7 @@ git checkout -b chore/remover-bin-obj
   **Correção:** adicionar `ParseLimitsInInvariantCulture = true` ao `[Range]`.
 - [ ] **`Data` e `Tipo` omitidos são aceitos** — a transação fica com a data 01/01/0001 e a categoria vira `Receita`.
   **Correção:** usar `DateOnly?` e `TipoCategoria?` com `[Required]` nos DTOs. A API passará a retornar `400` nesses casos.
-- [ ] **SEC-05 (baixa): `bin/` e `obj/` versionados** — estão no `.gitignore`, mas já eram rastreados pelo Git.
+- [x] **SEC-05 (baixa): `bin/` e `obj/` versionados** — estão no `.gitignore`, mas já eram rastreados pelo Git.
   **Correção:** `git rm -r --cached bin obj` (os arquivos continuam no computador).
 - [ ] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
   **Correção:** normalizar o e-mail antes de comparar e salvar.
