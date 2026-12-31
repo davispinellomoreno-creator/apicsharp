@@ -6,6 +6,9 @@ obj/
 .vs/
 .vscode/
 *.user
+*.log
 
 # Variáveis de ambiente (contém senhas)
 .env
+.env.*
+!.env.example
