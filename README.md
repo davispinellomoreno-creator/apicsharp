@@ -204,6 +204,12 @@ Lista dos problemas encontrados na revisão da API e o que foi feito em cada um.
 
 O que ainda precisa ser feito, em ordem de prioridade. O projeto está em desenvolvimento e ainda não tem banco de dados. Itens marcados com 🔁 também aparecem nas pendências da revisão anterior: ao concluir, marque nos dois lugares.
 
+### ✅ O que já foi feito
+
+- **31/12/2026: etapa 1, limpeza do repositório (SEC-05)** — os 175 arquivos de `bin/` e `obj/` saíram do controle de versão (commit `9f01cba`). Eles são gerados pelo `dotnet build` e causavam conflitos entre branches. O `.gitignore` já impede que voltem. Depois da mudança, o projeto compilou sem erros nem avisos.
+
+  Quem já tem o projeto clonado perde essas pastas ao rodar `git pull`; basta rodar `dotnet build` para recriá-las.
+
 ### 🌿 Branches a criar
 
 Uma branch por etapa, nesta ordem, com um commit por correção. Cada uma sai da `testes` atualizada, volta para ela por Pull Request e, depois de validada, vai para a `main`.
