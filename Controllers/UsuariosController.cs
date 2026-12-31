@@ -32,10 +32,11 @@ public class UsuariosController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Criar(UsuarioRequestDto dto)
     {
-        if (await EmailEmUsoAsync(dto.Email))
+        var email = NormalizarEmail(dto.Email);
+        if (await EmailEmUsoAsync(email))
             return Conflict(new { erro = "E-mail já cadastrado." });
 
-        var usuario = new Usuario { Nome = dto.Nome, Email = dto.Email };
+        var usuario = new Usuario { Nome = dto.Nome, Email = email };
         usuario.SenhaHash = _passwordHasher.HashPassword(usuario, dto.Senha);
 
         _context.Usuarios.Add(usuario);
@@ -50,11 +51,12 @@ public class UsuariosController : ControllerBase
         var usuario = await _context.Usuarios.FindAsync(id);
         if (usuario is null) return NotFound();
 
-        if (await EmailEmUsoAsync(dto.Email, ignorarId: id))
+        var email = NormalizarEmail(dto.Email);
+        if (await EmailEmUsoAsync(email, ignorarId: id))
             return Conflict(new { erro = "E-mail já cadastrado." });
 
         usuario.Nome = dto.Nome;
-        usuario.Email = dto.Email;
+        usuario.Email = email;
         usuario.SenhaHash = _passwordHasher.HashPassword(usuario, dto.Senha);
         await _context.SaveChangesAsync();
 
@@ -72,6 +74,9 @@ public class UsuariosController : ControllerBase
 
         return NoContent();
     }
+
+    // Evita contas duplicadas como Ana@x.com e ana@x.com
+    private static string NormalizarEmail(string email) => email.Trim().ToLowerInvariant();
 
     private Task<bool> EmailEmUsoAsync(string email, int? ignorarId = null) =>
         _context.Usuarios.AnyAsync(u => u.Email == email && u.Id != ignorarId);

@@ -235,7 +235,7 @@ git checkout -b chore/remover-bin-obj
   **Correção:** usar `DateOnly?` e `TipoCategoria?` com `[Required]` nos DTOs. A API passará a retornar `400` nesses casos.
 - [x] **SEC-05 (baixa): `bin/` e `obj/` versionados** — estão no `.gitignore`, mas já eram rastreados pelo Git.
   **Correção:** `git rm -r --cached bin obj` (os arquivos continuam no computador).
-- [ ] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
+- [x] **E-mail diferencia maiúsculas de minúsculas** — `Ana@x.com` e `ana@x.com` viram duas contas.
   **Correção:** normalizar o e-mail antes de comparar e salvar.
 - [x] **Valores com mais de 2 casas decimais são aceitos** — `10.999` passa na validação e seria arredondado pela coluna `numeric(18,2)`.
   **Correção:** rejeitar com `400`.
